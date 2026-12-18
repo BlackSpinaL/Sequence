@@ -1,0 +1,6 @@
+[theme]
+base = "dark"
+primaryColor = "#f5a623"
+
+[client]
+toolbarMode = "minimal"

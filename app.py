@@ -25,25 +25,61 @@ from game_logic import (
 
 st.set_page_config(page_title="Sequence", page_icon="🃏", layout="wide")
 
-CHIP = {0: "🔵", 1: "🔴"}  # ficha normal
-LOCKED_CHIP = {0: "🟦", 1: "🟥"}  # ficha travada em sequência completa
+CHIP = {0: "🟡", 1: "🔵"}  # ficha normal (Amarelo vs Azul)
+LOCKED_CHIP = {0: "🟨", 1: "🟦"}  # ficha travada em sequência completa
 
-# Mantém a grade 10x10 numa linha só, mesmo em telas estreitas.
+# Mantém a grade 10x10 compacta, centralizada e com letras grandes.
 st.markdown(
     """
     <style>
+    /* Centraliza e limita a largura do tabuleiro e da mão para não esticar na tela */
+    .st-key-board, .st-key-hand {
+        max-width: 640px !important;
+        margin: 0 auto !important;
+    }
+
     .st-key-board div[data-testid="stHorizontalBlock"],
     .st-key-hand div[data-testid="stHorizontalBlock"] {
-        flex-wrap: nowrap !important; gap: 0.15rem !important;
+        flex-wrap: nowrap !important;
+        gap: 0.25rem !important;
+        justify-content: center !important;
     }
+
     .st-key-board div[data-testid="stColumn"],
     .st-key-hand div[data-testid="stColumn"] {
-        min-width: 0 !important; flex: 1 1 0 !important;
+        min-width: 0 !important;
+        flex: 1 1 0 !important;
     }
+
+    /* Botões do tabuleiro mais quadrados e com fonte bem legível */
     .st-key-board .stButton > button {
-        padding: 0 !important; min-height: 2.4rem; font-size: 0.78rem; line-height: 1;
+        padding: 0.1rem !important;
+        min-height: 2.85rem !important;
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
     }
-    .st-key-board .stButton { margin-bottom: -0.55rem; }
+
+    .st-key-board .stButton > button p {
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+    }
+
+    .st-key-board .stButton {
+        margin-bottom: -0.45rem !important;
+    }
+
+    /* Botões da mão do jogador maiores */
+    .st-key-hand .stButton > button {
+        min-height: 3.1rem !important;
+        padding: 0.2rem 0.4rem !important;
+    }
+
+    .st-key-hand .stButton > button p {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+    }
+
     .room-code {
         font-size: 2rem; font-weight: 800; letter-spacing: 6px;
         padding: 0.4rem 1.2rem; border-radius: 10px;
@@ -55,7 +91,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
 # --------------------------------------------------------------------------- #
 # Gerenciador de Salas em Memória (Sem Serviço Externo)
 # --------------------------------------------------------------------------- #
@@ -63,7 +98,6 @@ st.markdown(
 def get_room_manager() -> Dict[str, Dict[str, Any]]:
     """Repositório em memória compartilhado entre todas as sessões da instância."""
     return {}
-
 
 def cleanup_old_rooms(ttl_seconds: int = 3600) -> None:
     """Remove salas inativas há mais de 1 hora para liberar memória."""
@@ -73,7 +107,6 @@ def cleanup_old_rooms(ttl_seconds: int = 3600) -> None:
     for code in expired:
         del rooms[code]
 
-
 def generate_room_code(length: int = 4) -> str:
     rooms = get_room_manager()
     alphabet = string.ascii_uppercase + string.digits
@@ -81,7 +114,6 @@ def generate_room_code(length: int = 4) -> str:
         code = "".join(random.choices(alphabet, k=length))
         if code not in rooms:
             return code
-
 
 def create_online_room(host_name: str, custom_code: Optional[str] = None) -> str:
     cleanup_old_rooms()
@@ -122,7 +154,6 @@ def join_online_room(code: str, guest_name: str) -> tuple[bool, str]:
     room["updated_at"] = time.time()
     return True, "Conectado à sala!"
 
-
 def reset_online_room(code: str) -> None:
     rooms = get_room_manager()
     if code in rooms:
@@ -132,7 +163,6 @@ def reset_online_room(code: str) -> None:
         room["game"] = new_g
         room["version"] += 1
         room["updated_at"] = time.time()
-
 
 def leave_online_room() -> None:
     code = st.session_state.get("online_room")
@@ -154,7 +184,6 @@ def leave_online_room() -> None:
     st.session_state.selected = None
     st.session_state.celebrated = False
 
-
 # --------------------------------------------------------------------------- #
 # Inicialização de Estado e Suporte a Parâmetros de URL (Portal)
 # --------------------------------------------------------------------------- #
@@ -166,7 +195,6 @@ def new_local_game(vs_cpu: bool) -> None:
     st.session_state.selected = None
     st.session_state.hidden = not vs_cpu
     st.session_state.celebrated = False
-
 
 if "app_mode" not in st.session_state:
     new_local_game(vs_cpu=True)
@@ -188,7 +216,6 @@ if "sala" in params and "jogador" in params and st.session_state.get("online_roo
         st.session_state.online_room = url_code
         st.session_state.online_player = 1
 
-
 def get_active_game() -> Optional[Game]:
     if st.session_state.app_mode == "online":
         code = st.session_state.get("online_room")
@@ -197,7 +224,6 @@ def get_active_game() -> Optional[Game]:
             return rooms[code]["game"]
         return None
     return st.session_state.game
-
 
 def touch_room() -> None:
     """Atualiza timestamp e versão da sala após uma jogada online."""
@@ -218,10 +244,8 @@ def _after_turn(gg: Game) -> None:
     else:
         touch_room()
 
-
 def select_card(i: int) -> None:
     st.session_state.selected = None if st.session_state.selected == i else i
-
 
 def on_cell(r: int, c: int) -> None:
     gg = get_active_game()
@@ -245,7 +269,6 @@ def on_cell(r: int, c: int) -> None:
     st.toast(msg, icon="✅")
     _after_turn(gg)
 
-
 def on_exchange() -> None:
     gg = get_active_game()
     if gg is None:
@@ -259,7 +282,6 @@ def on_exchange() -> None:
         st.session_state.selected = None
         touch_room()
 
-
 def on_pass() -> None:
     gg = get_active_game()
     if gg is None:
@@ -272,10 +294,8 @@ def on_pass() -> None:
     if ok:
         _after_turn(gg)
 
-
 def on_reveal() -> None:
     st.session_state.hidden = False
-
 
 # --------------------------------------------------------------------------- #
 # Componentes Visuais
@@ -283,7 +303,6 @@ def on_reveal() -> None:
 def card_label(card) -> str:
     text = card_text(card)
     return f":red[{text}]" if card[1] in "♥♦" else text
-
 
 def render_hand(gg: Game, player_idx: int, selected: Optional[int], interactive: bool) -> None:
     hand = gg.hands[player_idx]
@@ -306,7 +325,6 @@ def render_hand(gg: Game, player_idx: int, selected: Optional[int], interactive:
                 type="primary" if selected == i else "secondary",
                 use_container_width=True,
             )
-
 
 def render_board(gg: Game, interactive: bool, targets: set) -> None:
     locked = [gg.locked_cells(0), gg.locked_cells(1)]
@@ -342,7 +360,7 @@ def render_lobby() -> None:
     with col1:
         with st.container(border=True):
             st.markdown("### 🎮 Criar Nova Sala")
-            host_name = st.text_input("Seu nome (Jogador 1 🔵)", value="Jogador 1", key="lobby_host_name")
+            host_name = st.text_input("Seu nome (Jogador 1 🟡)", value="Jogador 1", key="lobby_host_name")
             if st.button("Gerar Sala Online", type="primary", use_container_width=True):
                 code = create_online_room(host_name)
                 st.session_state.online_room = code
@@ -354,7 +372,7 @@ def render_lobby() -> None:
     with col2:
         with st.container(border=True):
             st.markdown("### 🔑 Entrar em uma Sala")
-            guest_name = st.text_input("Seu nome (Jogador 2 🔴)", value="Jogador 2", key="lobby_guest_name")
+            guest_name = st.text_input("Seu nome (Jogador 2 🔵)", value="Jogador 2", key="lobby_guest_name")
             room_code = st.text_input("Código da Sala (4 letras/números)", max_chars=4, placeholder="Ex: K9P2").upper()
             if st.button("Conectar na Sala", use_container_width=True):
                 if len(room_code.strip()) != 4:
@@ -369,7 +387,6 @@ def render_lobby() -> None:
                         st.rerun()
                     else:
                         st.error(msg)
-
 
 # --------------------------------------------------------------------------- #
 # Sidebar
@@ -421,7 +438,7 @@ with st.sidebar:
 - **Objetivo:** 2 sequências de 5 fichas seguidas (linha, coluna ou diagonal). Duas sequências podem compartilhar 1 ficha.
 - ⭐ **Cantos** valem como ficha de todos.
 - **J♣ / J♦ (dois olhos 👁️👁️):** ficha em qualquer casa livre.
-- **J♠ / J♥ (um olho 👁️):** remove ficha inimiga (exceto de sequências completas 🟦🟥).
+- **J♠ / J♥ (um olho 👁️):** remove ficha inimiga (exceto de sequências completas 🟨🟦).
 - **Carta morta 💀:** as 2 casas estão ocupadas → troque por outra (1x por turno).
             """
         )
@@ -429,6 +446,7 @@ with st.sidebar:
     active_g = get_active_game()
     if active_g:
         st.caption(f"Monte: {len(active_g.deck)} cartas")
+
 # --------------------------------------------------------------------------- #
 # Tela Principal
 # --------------------------------------------------------------------------- #
@@ -438,7 +456,6 @@ st.title("🃏 SEQUENCE")
 if st.session_state.app_mode == "online" and not st.session_state.get("online_room"):
     render_lobby()
     st.stop()
-
 
 # Renderização da Partida (Local ou Online)
 def render_match_arena() -> None:
@@ -528,7 +545,7 @@ def render_match_arena() -> None:
                 card = g.hands[hand_owner_idx][selected]
                 targets = g.targets(card, hand_owner_idx)
                 if is_one_eyed(card):
-                    st.warning("Selecione uma ficha inimiga para remover (as travadas 🟦🟥 são protegidas).")
+                    st.warning("Selecione uma ficha inimiga para remover (as travadas 🟨🟦 são protegidas).")
                 elif is_two_eyed(card):
                     st.info("Valete de dois olhos: selecione qualquer casa livre do tabuleiro.")
                 elif g.is_dead(card, hand_owner_idx):
@@ -559,7 +576,6 @@ def render_match_arena() -> None:
             g.bot_move()
         st.rerun()
 
-
 # No modo online, usa polling leve a cada 2s para sincronizar os jogadores
 if st.session_state.app_mode == "online":
     @st.fragment(run_every="2s")
@@ -569,4 +585,3 @@ if st.session_state.app_mode == "online":
     online_sync_wrapper()
 else:
     render_match_arena()
-

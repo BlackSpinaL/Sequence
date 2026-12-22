@@ -32,9 +32,9 @@ LOCKED_CHIP = {0: "🟨", 1: "🟦"}  # ficha travada em sequência completa
 st.markdown(
     """
     <style>
-    /* Centraliza e dá mais espaço ao tabuleiro em 100% de zoom */
+    /* Centraliza e ajusta o tabuleiro para ficar proporcional em 100% de zoom */
     .st-key-board, .st-key-hand {
-        max-width: 780px !important;
+        max-width: 720px !important;
         margin: 0 auto !important;
     }
 
@@ -51,33 +51,39 @@ st.markdown(
         flex: 1 1 0 !important;
     }
 
-    /* Botões do tabuleiro mais quadrados e com naipes bem maiores */
+    /* Botões do tabuleiro: altura compacta e fonte realmente maior dentro do <p> */
     .st-key-board .stButton > button {
-        padding: 0.1rem 0 !important;
-        min-height: 3.1rem !important;
-        font-size: 1.3rem !important;
-        font-weight: 700 !important;
+        padding: 0.15rem 0 !important;
+        min-height: 2.6rem !important;
+        height: 2.6rem !important;
         line-height: 1 !important;
     }
 
-    .st-key-board .stButton > button p {
-        font-size: 1.3rem !important;
-        font-weight: 700 !important;
+    .st-key-board .stButton > button div,
+    .st-key-board .stButton > button p,
+    .st-key-board .stButton > button span {
+        font-size: 1.25rem !important;
+        font-weight: 800 !important;
+        margin: 0 !important;
+        line-height: 1 !important;
     }
 
     .st-key-board .stButton {
-        margin-bottom: -0.45rem !important;
+        margin-bottom: -0.55rem !important;
     }
 
-    /* Botões da mão do jogador maiores */
+    /* Botões da mão do jogador maiores e bem preenchidos */
     .st-key-hand .stButton > button {
-        min-height: 3.2rem !important;
+        min-height: 3.1rem !important;
         padding: 0.2rem 0.35rem !important;
     }
 
-    .st-key-hand .stButton > button p {
-        font-size: 1.3rem !important;
-        font-weight: 700 !important;
+    .st-key-hand .stButton > button div,
+    .st-key-hand .stButton > button p,
+    .st-key-hand .stButton > button span {
+        font-size: 1.35rem !important;
+        font-weight: 800 !important;
+        margin: 0 !important;
     }
 
     .room-code {
@@ -90,6 +96,8 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
 # --------------------------------------------------------------------------- #
 # Gerenciador de Salas em Memória (Sem Serviço Externo)
 # --------------------------------------------------------------------------- #
@@ -189,7 +197,9 @@ def leave_online_room() -> None:
     st.session_state.online_player = None
     st.session_state.selected = None
     st.session_state.celebrated = False
-    # --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
 # Inicialização de Estado e Suporte a Parâmetros de URL (Portal)
 # --------------------------------------------------------------------------- #
 def new_local_game(vs_cpu: bool) -> None:
@@ -311,7 +321,9 @@ def on_pass() -> None:
 
 def on_reveal() -> None:
     st.session_state.hidden = False
-    # --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
 # Componentes Visuais
 # --------------------------------------------------------------------------- #
 def card_label(card) -> str:
@@ -409,7 +421,9 @@ def render_lobby() -> None:
                         st.rerun()
                     else:
                         st.error(msg)
-                        # --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
 # Sidebar
 # --------------------------------------------------------------------------- #
 with st.sidebar:
@@ -597,6 +611,8 @@ def render_match_arena() -> None:
             time.sleep(0.9)
             g.bot_move()
         st.rerun()
+
+
 # No modo online, usa polling leve a cada 2s para sincronizar os jogadores
 if st.session_state.app_mode == "online":
     @st.fragment(run_every="2s")

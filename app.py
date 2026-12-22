@@ -608,4 +608,7 @@ if st.session_state.app_mode == "online":
     online_sync_wrapper()
 else:
     render_match_arena()
-```[cite: 3]
+
+online_sync_wrapper()
+else:
+    render_match_arena()

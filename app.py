@@ -597,18 +597,11 @@ def render_match_arena() -> None:
             time.sleep(0.9)
             g.bot_move()
         st.rerun()
-
-
 # No modo online, usa polling leve a cada 2s para sincronizar os jogadores
 if st.session_state.app_mode == "online":
     @st.fragment(run_every="2s")
     def online_sync_wrapper() -> None:
         render_match_arena()
-
     online_sync_wrapper()
-else:
-    render_match_arena()
-
-online_sync_wrapper()
 else:
     render_match_arena()
